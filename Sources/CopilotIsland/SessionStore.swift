@@ -16,9 +16,9 @@ enum SessionState {
     var color: Color {
         switch self {
         case .idle: return .gray
-        case .working: return .blue
-        case .needsInput: return .orange
-        case .done: return .green
+        case .working: return Color(hex: 0x66D4CF)
+        case .needsInput: return Color(hex: 0xD81B60)
+        case .done: return Color(hex: 0xE6C78B)
         }
     }
 }
@@ -55,6 +55,7 @@ final class SessionStore: ObservableObject {
     var needsAttention: Bool { sessions.contains { $0.state == .needsInput || $0.state == .done } }
     var expanded: Bool { hovering }
     var isWorking: Bool { sessions.contains { $0.state == .working } }
+
     var attentionColor: Color? {
         if sessions.contains(where: { $0.state == .needsInput }) { return SessionState.needsInput.color }
         if sessions.contains(where: { $0.state == .done }) { return SessionState.done.color }
@@ -127,5 +128,11 @@ final class SessionStore: ObservableObject {
 
     func dismiss(_ session: Session) {
         sessions.removeAll { $0.id == session.id }
+    }
+}
+
+extension Color {
+    init(hex: UInt32) {
+        self.init(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
     }
 }

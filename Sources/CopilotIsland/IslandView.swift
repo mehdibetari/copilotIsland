@@ -49,16 +49,13 @@ struct IslandView: View {
     }
 
     private var dots: some View {
-        HStack(spacing: 6) {
-            ForEach(store.sessions.prefix(6)) { Circle().fill($0.state.color).frame(width: 8, height: 8) }
-        }
+        Color.clear
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay(alignment: .leading) {
-            if store.isWorking { PulsingDot(color: SessionState.working.color).frame(width: 8, height: 8).padding(.leading, 9) }
-        }
-        .overlay(alignment: .trailing) {
             if let color = store.attentionColor {
-                Circle().fill(color).frame(width: 8, height: 8).padding(.trailing, 9)
+                Diamond().fill(color).frame(width: 8, height: 8).padding(.leading, 9)
+            } else if store.isWorking {
+                PulsingDot(color: SessionState.working.color).frame(width: 8, height: 8).padding(.leading, 9)
             }
         }
     }
@@ -70,10 +67,10 @@ private struct PulsingDot: View {
 
     var body: some View {
         ZStack {
-            Circle().fill(color)
+            Diamond().fill(color)
                 .scaleEffect(pulsing ? 3.2 : 1)
                 .opacity(pulsing ? 0 : 0.9)
-            Circle().fill(color)
+            Diamond().fill(color)
                 .scaleEffect(pulsing ? 1.15 : 0.85)
         }
         .aspectRatio(1, contentMode: .fit)
@@ -92,7 +89,7 @@ private struct SessionRow: View {
             if session.state == .working {
                 PulsingDot(color: session.state.color).frame(width: 10, height: 10)
             } else {
-                Circle().fill(session.state.color).frame(width: 10, height: 10)
+                Diamond().fill(session.state.color).frame(width: 10, height: 10)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(session.project).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
@@ -113,5 +110,17 @@ private struct SessionRow: View {
         .background(RoundedRectangle(cornerRadius: 10).fill(.white.opacity(0.08)))
         .contentShape(Rectangle())
         .onTapGesture { store.open(session) }
+    }
+}
+
+struct Diamond: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        p.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.midY))
+        p.closeSubpath()
+        return p
     }
 }
